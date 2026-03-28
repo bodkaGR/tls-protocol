@@ -1,0 +1,15 @@
+<configuration>
+    # Console appender
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            # Pattern of log message for console appender
+            <Pattern>%d{HH:mm:ss} [%thread] %-5p %logger{36} - %msg%n</Pattern>
+        </encoder>
+    </appender>
+
+    <logger name="net.bodkasoft.server" level="DEBUG"/>
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT" />
+    </root>
+</configuration>
