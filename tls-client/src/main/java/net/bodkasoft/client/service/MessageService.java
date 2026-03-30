@@ -10,26 +10,33 @@ import org.slf4j.LoggerFactory;
 
 import java.io.ObjectOutputStream;
 
-public class MessageService {
+public class MessageService implements AutoCloseable {
 
     private static final Logger logger = LoggerFactory.getLogger(MessageService.class);
 
     private final AESCryptoService aesCryptoService = new AESCryptoService();
+    private final ObjectOutputStream out;
     private final Session session;
 
-    public MessageService(Session session) {
+    public MessageService(ObjectOutputStream out, Session session) {
+        this.out = out;
         this.session = session;
     }
 
-    public void send(ObjectOutputStream out, MessageType type, String message) throws Exception {
-        logger.debug("Original message: {}", message);
+    public void send(MessageType type, String message) throws Exception {
+        logger.debug("[{}] Sending type={} message='{}'", session.getSessionId(), type, message);
 
         byte[] encrypted = aesCryptoService.encrypt(message.getBytes(), session.getSessionKey());
-        logger.debug("Encrypted message: {}", HexUtil.toHex(encrypted));
+        out.writeObject(new Message(type, encrypted));
+        out.flush();
 
-        Message msg = new Message(type, encrypted);
+        logger.info("[{}] Sent: type={}", session.getSessionId(), type);
+    }
 
-        out.writeObject(msg);
-        logger.info("Message sent");
+    @Override
+    public void close() throws Exception {
+        try {
+            send(MessageType.EXIT, "");
+        } catch (Exception ignored) {}
     }
 }
