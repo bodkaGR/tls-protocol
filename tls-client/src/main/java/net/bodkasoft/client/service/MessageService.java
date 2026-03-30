@@ -1,5 +1,6 @@
 package net.bodkasoft.client.service;
 
+import net.bodkasoft.common.crypto.AESCryptoService;
 import net.bodkasoft.common.model.Session;
 import net.bodkasoft.common.util.HexUtil;
 import org.slf4j.Logger;
@@ -13,6 +14,7 @@ public class MessageService {
 
     private static final Logger logger = LoggerFactory.getLogger(MessageService.class);
 
+    private final AESCryptoService aesCryptoService = new AESCryptoService();
     private final Session session;
 
     public MessageService(Session session) {
@@ -22,10 +24,7 @@ public class MessageService {
     public void send(ObjectOutputStream out, String message) throws Exception {
         logger.debug("Original message: {}", message);
 
-        Cipher aes = Cipher.getInstance("AES");
-        aes.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(session.getSessionKey(), "AES"));
-
-        byte[] encrypted = aes.doFinal(message.getBytes());
+        byte[] encrypted = aesCryptoService.encrypt(message.getBytes(), session.getSessionKey());
         logger.debug("Encrypted message: {}", HexUtil.toHex(encrypted));
 
         out.writeObject(encrypted);

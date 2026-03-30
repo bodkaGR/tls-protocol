@@ -1,7 +1,10 @@
 package net.bodkasoft.client.handshake;
 
+import net.bodkasoft.common.crypto.CryptoServiceFactory;
+import net.bodkasoft.common.crypto.EncryptionStrategy;
 import net.bodkasoft.common.model.Session;
 import net.bodkasoft.common.util.HexUtil;
+import net.bodkasoft.common.util.RandomUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,9 +19,10 @@ public class ClientHandshakeService {
 
     private static final Logger logger = LoggerFactory.getLogger(ClientHandshakeService.class);
 
+    private final EncryptionStrategy encryptionStrategy = CryptoServiceFactory.create(CryptoServiceFactory.CryptoType.RSA);
+
     public Session handle(ObjectInputStream in, ObjectOutputStream out) throws Exception {
-        byte[] clientRandom = new byte[32];
-        new SecureRandom().nextBytes(clientRandom);
+        byte[] clientRandom = RandomUtil.generate(32);
         logger.debug("Generated client random: {}", HexUtil.toHex(clientRandom));
 
         out.writeObject(clientRandom);
@@ -29,14 +33,10 @@ public class ClientHandshakeService {
         PublicKey publicKey = (PublicKey) in.readObject();
         logger.debug("Received public key from server");
 
-        byte[] premaster = new byte[48];
-        new SecureRandom().nextBytes(premaster);
+        byte[] premaster = RandomUtil.generate(48);
         logger.debug("Generated premaster: {}", HexUtil.toHex(premaster));
 
-        Cipher rsa = Cipher.getInstance("RSA");
-        rsa.init(Cipher.ENCRYPT_MODE, publicKey);
-
-        byte[] encryptedPremaster = rsa.doFinal(premaster);
+        byte[] encryptedPremaster = encryptionStrategy.encrypt(premaster, publicKey);
         out.writeObject(encryptedPremaster);
         logger.debug("Encrypted premaster and sent to server");
 
