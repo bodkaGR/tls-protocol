@@ -1,13 +1,13 @@
 package net.bodkasoft.client.service;
 
 import net.bodkasoft.common.crypto.AESCryptoService;
+import net.bodkasoft.common.model.Message;
+import net.bodkasoft.common.model.MessageType;
 import net.bodkasoft.common.model.Session;
 import net.bodkasoft.common.util.HexUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.crypto.Cipher;
-import javax.crypto.spec.SecretKeySpec;
 import java.io.ObjectOutputStream;
 
 public class MessageService {
@@ -21,13 +21,15 @@ public class MessageService {
         this.session = session;
     }
 
-    public void send(ObjectOutputStream out, String message) throws Exception {
+    public void send(ObjectOutputStream out, MessageType type, String message) throws Exception {
         logger.debug("Original message: {}", message);
 
         byte[] encrypted = aesCryptoService.encrypt(message.getBytes(), session.getSessionKey());
         logger.debug("Encrypted message: {}", HexUtil.toHex(encrypted));
 
-        out.writeObject(encrypted);
+        Message msg = new Message(type, encrypted);
+
+        out.writeObject(msg);
         logger.info("Message sent");
     }
 }

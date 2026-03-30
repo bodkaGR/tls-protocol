@@ -2,6 +2,7 @@ package net.bodkasoft.client.network;
 
 import net.bodkasoft.client.handshake.ClientHandshakeService;
 import net.bodkasoft.client.service.MessageService;
+import net.bodkasoft.common.model.MessageType;
 import net.bodkasoft.common.model.Session;
 
 import java.io.ObjectInputStream;
@@ -29,7 +30,9 @@ public class ConnectionManager {
         Session session = handshake.handle(in, out);
 
         MessageService messageService = new MessageService(session);
-        messageService.send(out, "Hello from client");
+        messageService.send(out, MessageType.READY, "READY");
+        messageService.send(out, MessageType.DATA,"Hello from client!");
+        messageService.send(out, MessageType.EXIT, "");
 
         out.flush();
 

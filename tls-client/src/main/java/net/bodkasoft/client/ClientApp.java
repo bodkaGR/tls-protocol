@@ -4,11 +4,11 @@ import net.bodkasoft.client.network.ConnectionManager;
 
 public class ClientApp {
 
-    private static final String host = "localhost";
-    private static final int port = 8080;
+    private static final String HOST = "localhost";
+    private static final int PORT = 8080;
 
     public static void main(String[] args) throws Exception {
-        ConnectionManager connection = new ConnectionManager(host, port);
+        ConnectionManager connection = new ConnectionManager(HOST, PORT);
         connection.start();
     }
 }

@@ -1,6 +1,7 @@
 package net.bodkasoft.server.network;
 
 import net.bodkasoft.common.model.Session;
+import net.bodkasoft.common.registry.MessageHandlerRegistry;
 import net.bodkasoft.server.handshake.ServerHandshakeService;
 import net.bodkasoft.server.service.MessageService;
 import org.slf4j.Logger;
@@ -22,7 +23,7 @@ public class ClientHandler implements Runnable {
 
     @Override
     public void run() {
-        try {
+        try (socket) {
             ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
             ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
@@ -33,14 +34,14 @@ public class ClientHandler implements Runnable {
             logger.info("Handshake completed");
 
             logger.info("Waiting for client message...");
-            MessageService messageService = new MessageService(session);
+            MessageHandlerRegistry registry = MessageHandlerRegistry.withDefaultHandlers();
+            MessageService messageService = new MessageService(session, registry);
             messageService.receive(in);
 
-            logger.info("Closing connection...");
-            socket.close();
-            logger.info("Connection closed");
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("Error handling client", e);
         }
+
+        logger.info("Connection closed");
     }
 }
